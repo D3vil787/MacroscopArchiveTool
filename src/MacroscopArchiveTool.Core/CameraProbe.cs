@@ -122,8 +122,14 @@ public static class CameraFpsProbe
             "MacroscopArchiveTool", "camera-fps.json");
         var cache = FpsCache.Load(cachePath);
         var now = DateTime.UtcNow;
-        var successTtl = TimeSpan.FromHours(Math.Max(1, config.CameraFpsCacheHours));
-        var failureTtl = TimeSpan.FromHours(1);
+        // Successful answers are fresh on every scan by default: a camera reconfigured in Macroscop must not
+        // show yesterday's fps. A positive CameraFpsCacheHours opts into reuse.
+        var successTtl = config.CameraFpsCacheHours > 0
+            ? TimeSpan.FromHours(config.CameraFpsCacheHours)
+            : TimeSpan.Zero;
+        // Unanswered cameras are remembered for a day: no point timing out on every scan, and no risk of
+        // hammering a camera whose account would lock after repeated failed logins.
+        var failureTtl = TimeSpan.FromHours(24);
 
         var options = new ParallelOptions
         {

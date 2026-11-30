@@ -40,8 +40,11 @@ public sealed class ToolConfig
     /// Macroscop configuration. Read-only GET; cameras that do not answer are skipped.
     /// </summary>
     public bool ProbeCameraFps { get; set; } = true;
-    /// <summary>How long a probed frame rate is reused before asking the camera again.</summary>
-    public int CameraFpsCacheHours { get; set; } = 168;
+    /// <summary>
+    /// How long a successfully probed frame rate is reused before asking the camera again.
+    /// 0 (default) = ask on every scan, so a camera reconfigured in the Configurator is never shown stale.
+    /// </summary>
+    public int CameraFpsCacheHours { get; set; }
     /// <summary>Per-camera probe timeout, milliseconds.</summary>
     public int CameraProbeTimeoutMs { get; set; } = 3000;
     /// <summary>How many cameras are asked in parallel.</summary>
